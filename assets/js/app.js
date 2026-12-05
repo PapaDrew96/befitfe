@@ -1374,7 +1374,7 @@
             '<div class="announcement-meta">' +
 
               '<span>' +
-                'Starts ' +
+                escapeHtml(t('Starts')) + ' ' +
                 escapeHtml(
                   formatDateTime(
                     item.starts_at
@@ -1385,7 +1385,7 @@
               (
                 item.expires_at
                   ? '<span>' +
-                      'Expires ' +
+                      escapeHtml(t('Expires')) + ' ' +
                       escapeHtml(
                         formatDateTime(
                           item.expires_at
@@ -1398,7 +1398,7 @@
               (
                 item.author_name
                   ? '<span>' +
-                      'By ' +
+                      escapeHtml(t('By')) + ' ' +
                       escapeHtml(
                         item.author_name
                       ) +
@@ -1582,14 +1582,14 @@
                     '<label class="form-label">' +
                       'Current password' +
                     '</label>' +
-                    '<input name="current_password" type="password" class="form-control" minlength="8" required>' +
+                    '<input name="current_password" type="password" class="form-control" required>' +
                   '</div>' +
 
                   '<div class="col-md-6">' +
                     '<label class="form-label">' +
                       'New password' +
                     '</label>' +
-                    '<input name="new_password" type="password" class="form-control" minlength="8" required>' +
+                    '<input name="new_password" type="password" class="form-control" minlength="12" required>' +
                   '</div>' +
 
                 '</div>' +
@@ -2057,7 +2057,7 @@
           '<label class="form-label">' +
             'New password' +
           '</label>' +
-          '<input name="password" type="password" class="form-control" minlength="8" required>' +
+          '<input name="password" type="password" class="form-control" minlength="12" required>' +
         '</div>' +
 
       '</form>',

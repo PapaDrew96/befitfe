@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'befit-shell-v23';
+const CACHE_NAME = 'befit-shell-v24';
 
 const APP_SHELL = [
   './index.html',
@@ -10,10 +10,10 @@ const APP_SHELL = [
   './assets/vendor/bootstrap/css/bootstrap.min.css?v=20',
   './assets/vendor/jquery/jquery.min.js?v=20',
   './assets/vendor/bootstrap/js/bootstrap.bundle.min.js?v=20',
-  './assets/js/config.js?v=19',
-  './assets/js/i18n.js?v=21',
-  './assets/js/api.js?v=19',
-  './assets/js/app.js?v=21',
+  './assets/js/config.js?v=24',
+  './assets/js/i18n.js?v=24',
+  './assets/js/api.js?v=24',
+  './assets/js/app.js?v=24',
   './assets/img/logo1.png?v=19',
   './assets/img/icon-192.png?v=19',
   './assets/img/icon-512.png?v=19'

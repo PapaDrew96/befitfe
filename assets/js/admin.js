@@ -1185,7 +1185,7 @@
 
             '<div class="input-group password-generator-group">' +
 
-              '<input name="password" type="text" class="form-control" minlength="8"' +
+              '<input name="password" type="text" class="form-control" minlength="12"' +
                 (
                   editing
                     ? ''
@@ -1206,11 +1206,11 @@
             '</div>' +
 
             '<div class="form-text">' +
-              'Minimum 8 characters.' +
+              escapeHtml(t('Minimum 12 characters.')) +
               (
                 editing
-                  ? ' Leave empty to keep the existing password.'
-                  : ' The member can be required to replace this after first login.'
+                  ? ' ' + escapeHtml(t('Leave empty to keep the existing password.'))
+                  : ' ' + escapeHtml(t('The member can be required to replace this after first login.'))
               ) +
             '</div>' +
 
