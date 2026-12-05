@@ -17,6 +17,7 @@
     currentSchedule: null,
     announcements: [],
     unreadNotifications: 0,
+    activeAnnouncements: 0,
     notificationPollTimer: null,
     adminUsers: null,
     adminBookings: null,
@@ -516,6 +517,54 @@
     );
 
     updateActiveNavigation();
+    updateAnnouncementBadges();
+  }
+
+  function updateAnnouncementBadges() {
+    var count = Math.max(0, Number(state.activeAnnouncements || 0));
+
+    var $links = $('[data-nav-route="#/announcements"], [data-nav-route="#/admin/announcements"]');
+
+    $links.find('.announcement-nav-badge').remove();
+
+    if (!count) {
+      return;
+    }
+
+    $links.append(
+      '<span class="notification-nav-badge announcement-nav-badge">' +
+        escapeHtml(count > 99 ? '99+' : String(count)) +
+      '</span>'
+    );
+  }
+
+  async function refreshAnnouncementBadge() {
+    var user = state.user;
+
+    if (!user || user.must_change_password) {
+      state.activeAnnouncements = 0;
+      updateAnnouncementBadges();
+      return;
+    }
+
+    try {
+      var response = await Api.get('/announcements');
+
+      if (state.user !== user) {
+        return;
+      }
+
+      if (Array.isArray(response.data)) {
+        state.activeAnnouncements = response.data.length;
+        updateAnnouncementBadges();
+      }
+    } catch (error) {
+      console.warn(
+        '[BE-FIT Announcements]',
+        'Unable to refresh active announcement count.',
+        error
+      );
+    }
   }
 
   function notificationBadgeLabel() {
@@ -640,17 +689,17 @@
   function startNotificationBadgePolling() {
     stopNotificationBadgePolling();
 
-    if (
-      !state.user ||
-      state.user.role !== 'member'
-    ) {
+    if (!state.user || state.user.must_change_password) {
       return;
     }
 
     state.notificationPollTimer =
       window.setInterval(
         function () {
-          refreshNotificationBadge();
+          if (!document.hidden) {
+            refreshNotificationBadge();
+            refreshAnnouncementBadge();
+          }
         },
         60000
       );
@@ -723,8 +772,10 @@
 
     state.user = null;
     state.unreadNotifications = 0;
+    state.activeAnnouncements = 0;
 
     updateNotificationBadges();
+    updateAnnouncementBadges();
 
     $('#appShell').addClass('d-none');
     $('#authView').removeClass('d-none');
@@ -750,6 +801,7 @@
     refreshUserChrome();
 
     refreshNotificationBadge();
+    refreshAnnouncementBadge();
     startNotificationBadgePolling();
     registerPushForCurrentUser();
 
@@ -2261,6 +2313,12 @@
   }
 
   function bindGlobalEvents() {
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.user) {
+        refreshAnnouncementBadge();
+      }
+    });
+
     window.addEventListener(
       'hashchange',
       route
@@ -4416,6 +4474,7 @@
             'success'
           );
 
+          refreshAnnouncementBadge();
           renderAdminAnnouncements();
 
         } catch (e) {
@@ -4469,6 +4528,7 @@
             'success'
           );
 
+          refreshAnnouncementBadge();
           renderAdminAnnouncements();
 
         } catch (e) {

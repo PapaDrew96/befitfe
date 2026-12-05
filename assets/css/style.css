@@ -2137,3 +2137,25 @@ input:-webkit-autofill:focus {
   box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08);
   transition: outline-color 0.25s ease, box-shadow 0.25s ease;
 }
+
+/* Active announcements badge ----------------------------- */
+
+[data-nav-route="#/announcements"],
+[data-nav-route="#/admin/announcements"] {
+  position: relative;
+}
+
+#desktopNav [data-nav-route="#/announcements"],
+#desktopNav [data-nav-route="#/admin/announcements"],
+#mobileDrawerNav [data-nav-route="#/announcements"],
+#mobileDrawerNav [data-nav-route="#/admin/announcements"] {
+  padding-right: 44px;
+}
+
+#desktopNav .announcement-nav-badge,
+#mobileDrawerNav .announcement-nav-badge {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+}
