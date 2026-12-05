@@ -3,6 +3,14 @@
 
   var config = window.BEFIT_CONFIG || {};
   var DICT = {
+  "Close gym dates": "Κλείσιμο γυμναστηρίου",
+  "From date": "Από ημερομηνία",
+  "To date": "Έως ημερομηνία",
+  "Close selected dates": "Κλείσιμο επιλεγμένων ημερών",
+  "1 selected day": "1 επιλεγμένη ημέρα",
+  "Existing reservations within the selected dates will be cancelled and waiting-list entries will be released. Members will receive an in-app notification.": "Οι υπάρχουσες κρατήσεις για τις επιλεγμένες ημερομηνίες θα ακυρωθούν και οι εγγραφές στη λίστα αναμονής θα αφαιρεθούν. Τα μέλη θα λάβουν ειδοποίηση μέσα στην εφαρμογή.",
+  "Closure ranges cannot start in the past.": "Το διάστημα κλεισίματος δεν μπορεί να ξεκινά στο παρελθόν.",
+  "A closure range cannot exceed 366 days.": "Το διάστημα κλεισίματος δεν μπορεί να υπερβαίνει τις 366 ημέρες.",
   "Minimum 12 characters.": "Τουλάχιστον 12 χαρακτήρες.",
   "Unable to reach the server. Check your connection and try again.": "Αδυναμία σύνδεσης με τον διακομιστή. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.",
   "The server could not validate your session. Please try again.": "Δεν ήταν δυνατή η επαλήθευση της σύνδεσής σου. Δοκίμασε ξανά.",
@@ -647,6 +655,8 @@
   "Language": "Γλώσσα"
 };
   var dynamicRules = [
+    [/^(\d+) selected days$/, '$1 επιλεγμένες ημέρες'],
+    [/^(\d+) dates closed, (\d+) already closed\.$/, 'Νέα κλεισίματα: $1 · Ήδη κλειστές ημέρες: $2.'],
     [/^Password must be at least (\d+) characters\.$/, 'Ο κωδικός πρέπει να περιέχει τουλάχιστον $1 χαρακτήρες.'],
     [/^Must be between (\d+) and (\d+)\.$/, 'Πρέπει να είναι μεταξύ $1 και $2.'],
     [/^Schedule may only be requested (\d+) days ahead\.$/, 'Το πρόγραμμα είναι διαθέσιμο έως $1 ημέρες νωρίτερα.'],

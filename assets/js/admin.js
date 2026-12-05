@@ -2239,7 +2239,7 @@
 
         '<button class="btn btn-brand" data-closure-new type="button">' +
           icon('ban') +
-          ' Close a date' +
+          ' ' + escapeHtml(t('Close gym dates')) +
         '</button>' +
 
       '</div>' +
@@ -2282,45 +2282,54 @@
   }
 
   function openClosureModal() {
+    var today = todayYmd();
     openModal(
-      'Close a date',
+      'Close gym dates',
       'Full-day closure',
-
       '<form id="closureModalForm">' +
-
         '<div class="alert alert-warning border-0 small">' +
-          '<strong>Important:</strong> existing reservations on this date will be cancelled and waiting-list entries will be released. Members will receive an in-app notification.' +
+          '<strong>Important:</strong> ' + escapeHtml(t('Existing reservations within the selected dates will be cancelled and waiting-list entries will be released. Members will receive an in-app notification.')) +
         '</div>' +
-
-        '<div class="mb-3">' +
-          '<label class="form-label">' +
-            'Date' +
-          '</label>' +
-          '<input name="date" type="date" class="form-control" required value="' +
-            todayYmd() +
-          '">' +
+        '<div class="row g-3 mb-3">' +
+          '<div class="col-12 col-sm-6">' +
+            '<label class="form-label" for="closureFrom">From date</label>' +
+            '<input id="closureFrom" name="from" type="date" class="form-control" required min="' + today + '" value="' + today + '">' +
+          '</div>' +
+          '<div class="col-12 col-sm-6">' +
+            '<label class="form-label" for="closureTo">To date</label>' +
+            '<input id="closureTo" name="to" type="date" class="form-control" required min="' + today + '" value="' + today + '">' +
+          '</div>' +
         '</div>' +
-
+        '<p id="closureRangeSummary" class="small text-muted" aria-live="polite"></p>' +
         '<div>' +
-          '<label class="form-label">' +
-            'Reason' +
-          '</label>' +
-          '<textarea name="reason" class="form-control" maxlength="500" placeholder="' + escapeHtml(t('Holiday, maintenance, etc.')) + '"></textarea>' +
+          '<label class="form-label" for="closureReason">Reason</label>' +
+          '<textarea id="closureReason" name="reason" class="form-control" maxlength="500" placeholder="' + escapeHtml(t('Holiday, maintenance, etc.')) + '"></textarea>' +
         '</div>' +
-
       '</form>',
-
-      '<button class="btn btn-light" data-bs-dismiss="modal" type="button">' +
-        'Cancel' +
-      '</button>' +
-
+      '<button class="btn btn-light" data-bs-dismiss="modal" type="button">Cancel</button>' +
       '<button class="btn btn-danger" type="submit" form="closureModalForm">' +
-        '<span class="button-label">' +
-          'Close date' +
-        '</span>' +
+        '<span class="button-label">Close selected dates</span>' +
         '<span class="spinner-border spinner-border-sm ms-2 d-none"></span>' +
       '</button>'
     );
+    var $from = $('#closureFrom');
+    var $to = $('#closureTo');
+    function updateSummary() {
+      var start = $from.val();
+      var end = $to.val();
+      $to.attr('min', start || today);
+      var days = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
+      var invalid = !start || !end || start < today || days < 1 || days > 366 || !Number.isFinite(days);
+      $to[0].setCustomValidity(days > 366 ? t('A closure range cannot exceed 366 days.') : '');
+      $('#closureRangeSummary').text(invalid ? '' : t(days === 1 ? '1 selected day' : days + ' selected days'));
+      $('#appModalFooter button[form="closureModalForm"]').prop('disabled', invalid);
+    }
+    $from.on('input change', function () {
+      if ($from.val() && $to.val() < $from.val()) $to.val($from.val());
+      updateSummary();
+    });
+    $to.on('input change', updateSummary);
+    updateSummary();
   }
 
   /* Admin bookings */

@@ -3990,15 +3990,16 @@
         );
 
         try {
-          await Api.post(
+          var response = await Api.post(
             '/admin/schedule/closures',
             data
           );
 
           appModal.hide();
 
+          var result = response.data;
           toast(
-            'Date marked as closed.',
+            result.created_count + ' dates closed, ' + result.skipped_count + ' already closed.',
             'success'
           );
 
@@ -4014,7 +4015,7 @@
           setBusy(
             $button,
             false,
-            'Close date'
+            'Close selected dates'
           );
         }
       }
