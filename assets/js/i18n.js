@@ -3,6 +3,11 @@
 
   var config = window.BEFIT_CONFIG || {};
   var DICT = {
+  "Appearance": "Εμφάνιση",
+  "Choose how BE-FIT looks on this device.": "Επίλεξε πώς εμφανίζεται το BE-FIT σε αυτή τη συσκευή.",
+  "Light mode": "Φωτεινή εμφάνιση",
+  "Dark mode": "Σκούρα εμφάνιση",
+  "System default": "Ρύθμιση συσκευής",
   "Close gym dates": "Κλείσιμο γυμναστηρίου",
   "From date": "Από ημερομηνία",
   "To date": "Έως ημερομηνία",

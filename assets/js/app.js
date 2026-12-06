@@ -1663,6 +1663,17 @@
 
           '<aside class="content-grid">' +
 
+            '<section class="section-card theme-settings-card">' +
+              '<h2 class="section-card-title mb-2">Appearance</h2>' +
+              '<p class="section-card-subtitle mb-3">Choose how BE-FIT looks on this device.</p>' +
+              '<label for="profileThemeSelect" class="visually-hidden">Appearance</label>' +
+              '<select id="profileThemeSelect" class="form-select theme-select" data-theme-select>' +
+                '<option value="light">Light mode</option>' +
+                '<option value="dark">Dark mode</option>' +
+                '<option value="system">System default</option>' +
+              '</select>' +
+            '</section>' +
+
             '<section class="section-card">' +
 
               '<h2 class="section-card-title mb-2">' +
@@ -1747,6 +1758,7 @@
         '</div>';
 
       $('#pageContent').html(html);
+      if (window.BefitTheme) window.BefitTheme.syncControls();
 
     } catch (error) {
       $('#pageContent').html(

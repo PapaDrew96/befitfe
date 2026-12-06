@@ -16,8 +16,10 @@
 
   <link rel="preload" as="image" href="assets/img/logo1.png?v=19">
 
+  <script src="assets/js/theme.js?v=27"></script>
   <link href="assets/vendor/bootstrap/css/bootstrap.min.css?v=20" rel="stylesheet">
   <link href="assets/css/style.css?v=25" rel="stylesheet">
+  <link href="assets/css/theme.css?v=27" rel="stylesheet">
 </head>
 <body>
   <noscript>
@@ -37,7 +39,15 @@
 
       <section class="auth-form-panel">
         <div class="auth-form-wrap">
-          <div class="language-switch language-switch-auth mb-3" aria-label="Language"><button type="button" data-language="en">EN</button><button type="button" data-language="el">EL</button></div>
+          <div class="theme-auth-controls">
+            <label for="authThemeSelect" class="visually-hidden">Appearance</label>
+            <select id="authThemeSelect" class="form-select theme-select" data-theme-select>
+              <option value="light">Light mode</option>
+              <option value="dark">Dark mode</option>
+              <option value="system">System default</option>
+            </select>
+            <div class="language-switch language-switch-auth" aria-label="Language"><button type="button" data-language="en">EN</button><button type="button" data-language="el">EL</button></div>
+          </div>
           <div class="d-lg-none text-center mb-4">
             <img decoding="async" src="assets/img/logo1.png?v=19" class="auth-logo-mobile" alt="BE-FIT Training Center">
           </div>
@@ -188,10 +198,10 @@
 
   <script defer src="assets/vendor/jquery/jquery.min.js?v=20"></script>
   <script defer src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js?v=20"></script>
-  <script defer src="assets/js/config.js?v=26"></script>
-  <script defer src="assets/js/i18n.js?v=26"></script>
-  <script defer src="assets/js/api.js?v=26"></script>
-  <script defer src="assets/js/push.js?v=26"></script>
-  <script defer src="assets/js/app.js?v=26"></script>
+  <script defer src="assets/js/config.js?v=27"></script>
+  <script defer src="assets/js/i18n.js?v=27"></script>
+  <script defer src="assets/js/api.js?v=27"></script>
+  <script defer src="assets/js/push.js?v=27"></script>
+  <script defer src="assets/js/app.js?v=27"></script>
 </body>
 </html>
