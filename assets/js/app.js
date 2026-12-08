@@ -4798,11 +4798,16 @@
     } catch (error) {
       if (!isCurrent()) return;
 
+      console.error('[BE-FIT Web Push]', error);
+
       $card.removeClass('d-none');
 
-      $status.text(webPushText(
-        'Notifications are temporarily unavailable.'
-      ));
+      $status.text(
+        webPushText('Notifications are temporarily unavailable.') +
+        ' [DEBUG: ' +
+        (error && error.message ? error.message : String(error)) +
+        ']'
+      );
     }
   }
 
