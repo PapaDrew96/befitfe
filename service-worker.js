@@ -15,7 +15,6 @@ const APP_SHELL = [
   './assets/js/config.js?v=30',
   './assets/js/i18n.js?v=30',
   './assets/js/api.js?v=30',
-  './assets/js/api.js?v=30',
   './assets/js/push.js?v=30',
   './assets/js/app.js?v=30',
   './assets/img/logo1.png?v=19',
@@ -25,7 +24,7 @@ const APP_SHELL = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then(cache => cache.addAll([...new Set(APP_SHELL)]))
   );
 
   self.skipWaiting();
