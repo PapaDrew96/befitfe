@@ -118,3 +118,73 @@ self.addEventListener('fetch', event => {
     })
   );
 });
+
+self.addEventListener('push', event => {
+  let payload = {};
+
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (error) {
+    payload = {};
+  }
+
+  if (!payload || typeof payload !== 'object') {
+    payload = {};
+  }
+
+  const options = {
+    body: payload.language === 'en'
+      ? 'You have a new notification. Open BE-FIT to view it.'
+      : 'Έχεις μια νέα ειδοποίηση. Άνοιξε το BE-FIT για να τη δεις.',
+    icon: './assets/img/icon-192.png?v=19',
+    badge: './assets/img/icon-192.png?v=19',
+    tag: payload.notification_id
+      ? 'befit-notification-' + payload.notification_id
+      : 'befit-notification',
+    renotify: false,
+    data: {
+      route: '#/notifications'
+    }
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(
+      'BE-FIT Training Center',
+      options
+    )
+  );
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const targetUrl = new URL(
+    './index.html#/notifications',
+    self.registration.scope
+  ).href;
+
+  event.waitUntil(
+    self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    }).then(async clients => {
+      for (const client of clients) {
+        const url = new URL(client.url);
+
+        if (
+          url.origin === self.location.origin &&
+          client.url.startsWith(self.registration.scope) &&
+          !url.pathname.endsWith('/privacy.html')
+        ) {
+          const navigated = await client.navigate(targetUrl);
+
+          if (navigated) {
+            return navigated.focus();
+          }
+        }
+      }
+
+      return self.clients.openWindow(targetUrl);
+    })
+  );
+});
