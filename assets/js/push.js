@@ -303,13 +303,32 @@
       return null;
     }
 
-    var registration = await navigator.serviceWorker.getRegistration();
+    try {
+      var registration = await navigator.serviceWorker.getRegistration();
 
-    if (!registration || !registration.active) {
+      if (!registration) {
+        registration = await navigator.serviceWorker.register(
+          '/service-worker.js',
+          { updateViaCache: 'none' }
+        );
+      }
+
+      if (registration.active) {
+        return registration;
+      }
+
+      return await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise(function (resolve) {
+          setTimeout(function () {
+            resolve(null);
+          }, 10000);
+        })
+      ]);
+    } catch (error) {
+      console.error('[BE-FIT Web Push] Service Worker:', error);
       return null;
     }
-
-    return registration;
   }
 
   async function getWebPushConfig() {
