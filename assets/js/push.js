@@ -331,6 +331,8 @@
       standalone: isStandalone(),
       permission: 'unsupported',
       subscribed: false,
+      browserSubscribed: false,
+      serverRegistered: false,
       enabled: false
     };
 
@@ -340,17 +342,60 @@
 
     result.permission = Notification.permission;
 
+    if (!Api || !Api.getToken()) {
+      return result;
+    }
+
+    var token = Api.getToken();
+    var settings = await getWebPushConfig();
+
+    result.enabled = !!(settings && settings.enabled);
+
+    if (!result.enabled) {
+      return result;
+    }
+
     var registration = await getWebPushRegistration();
 
-    if (registration) {
-      var subscription = await registration.pushManager.getSubscription();
-      result.subscribed = !!subscription;
+    if (!registration) {
+      return result;
     }
 
-    if (Api && Api.getToken()) {
-      var settings = await getWebPushConfig();
-      result.enabled = !!(settings && settings.enabled);
+    var subscription = await registration.pushManager.getSubscription();
+
+    result.browserSubscribed = !!subscription;
+
+    if (!subscription) {
+      return result;
     }
+
+    if (Api.getToken() !== token) {
+      throw new Error('WEB_PUSH_SESSION_CHANGED');
+    }
+
+    var response = await Api.post(
+      '/profile/web-push/status',
+      {
+        endpoint: subscription.endpoint
+      }
+    );
+
+    if (Api.getToken() !== token) {
+      throw new Error('WEB_PUSH_SESSION_CHANGED');
+    }
+
+    var data = response && response.data
+      ? response.data
+      : response;
+
+    result.enabled = !!(data && data.enabled);
+    result.serverRegistered = !!(data && data.registered);
+
+    result.subscribed =
+      result.enabled &&
+      result.browserSubscribed &&
+      result.serverRegistered &&
+      result.permission === 'granted';
 
     return result;
   }
