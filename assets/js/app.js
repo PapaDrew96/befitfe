@@ -1804,7 +1804,11 @@
   function notificationRoute(notification) {
     var data = notification && notification.data ? notification.data : {};
 
-    if (data.route && /^#\/(bookings|schedule|payments|notifications)(?:\?|$)/.test(data.route)) {
+    if (notification && notification.type === 'announcement_published') {
+      return '#/announcements';
+    }
+
+    if (data.route && /^#\/(bookings|schedule|payments|notifications|announcements)(?:\?|$)/.test(data.route)) {
       return data.route;
     }
 
@@ -1926,7 +1930,12 @@
               : 'Your membership is valid until ' + formatDate(data.valid_until) + '.')
           : (greek ? 'Η πληρωμή της συνδρομής σου επιβεβαιώθηκε.' : 'Your membership payment was confirmed.');
         break;
-
+      case 'announcement_published':
+        title = greek ? 'Νέα ανακοίνωση BE-FIT' : 'New BE-FIT announcement';
+        body = greek
+          ? 'Υπάρχει νέα ανακοίνωση από το γυμναστήριο.'
+          : 'A new announcement is available from the gym.';
+        break;
       case 'session_reminder':
         title = greek ? 'Υπενθύμιση προπόνησης' : 'Training reminder';
         body = greek
