@@ -186,6 +186,16 @@
   }
 
   async function unregisterCurrentUser() {
+    if (config && !config.IS_NATIVE) {
+      try {
+        await disableWebPush();
+      } catch (error) {
+        console.warn('[BE-FIT WEB PUSH] Logout cleanup failed.');
+      }
+
+      sessionStorage.removeItem(PENDING_ROUTE_KEY);
+      return;
+    }
     var PushNotifications = plugin();
     var token = localStorage.getItem(TOKEN_KEY) || '';
 
@@ -217,6 +227,16 @@
   }
 
   async function clearAfterAccountDeletion() {
+    if (config && !config.IS_NATIVE) {
+      try {
+        await disableWebPush();
+      } catch (error) {
+        console.warn('[BE-FIT WEB PUSH] Account cleanup failed.');
+      }
+
+      sessionStorage.removeItem(PENDING_ROUTE_KEY);
+      return;
+    }
     var PushNotifications = plugin();
 
     if (PushNotifications) {
@@ -237,6 +257,268 @@
     routeHandler = typeof handler === 'function' ? handler : null;
   }
 
+  function isWebPushSupported() {
+    return !!(
+      config &&
+      !config.IS_NATIVE &&
+      window.isSecureContext &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window &&
+      'Notification' in window
+    );
+  }
+
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (
+        navigator.platform === 'MacIntel' &&
+        navigator.maxTouchPoints > 1
+      );
+  }
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+      navigator.standalone === true;
+  }
+
+  function decodeApplicationServerKey(value) {
+    var padding = '='.repeat((4 - value.length % 4) % 4);
+
+    var base64 = (value + padding)
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+
+    var raw = window.atob(base64);
+    var output = new Uint8Array(raw.length);
+
+    for (var i = 0; i < raw.length; i++) {
+      output[i] = raw.charCodeAt(i);
+    }
+
+    return output;
+  }
+
+  async function getWebPushRegistration() {
+    if (!isWebPushSupported()) {
+      return null;
+    }
+
+    var registration = await navigator.serviceWorker.getRegistration();
+
+    if (!registration || !registration.active) {
+      return null;
+    }
+
+    return registration;
+  }
+
+  async function getWebPushConfig() {
+    if (!Api || !Api.getToken()) {
+      return { enabled: false };
+    }
+
+    var response = await Api.get('/profile/web-push/config');
+
+    return response && response.data
+      ? response.data
+      : response;
+  }
+
+  async function getWebPushStatus() {
+    var result = {
+      supported: isWebPushSupported(),
+      ios: isIOSDevice(),
+      standalone: isStandalone(),
+      permission: 'unsupported',
+      subscribed: false,
+      enabled: false
+    };
+
+    if (!result.supported) {
+      return result;
+    }
+
+    result.permission = Notification.permission;
+
+    var registration = await getWebPushRegistration();
+
+    if (registration) {
+      var subscription = await registration.pushManager.getSubscription();
+      result.subscribed = !!subscription;
+    }
+
+    if (Api && Api.getToken()) {
+      var settings = await getWebPushConfig();
+      result.enabled = !!(settings && settings.enabled);
+    }
+
+    return result;
+  }
+
+  async function prepareWebPush() {
+    if (!isWebPushSupported()) {
+      throw new Error('WEB_PUSH_UNSUPPORTED');
+    }
+
+    if (isIOSDevice() && !isStandalone()) {
+      throw new Error('WEB_PUSH_INSTALL_REQUIRED');
+    }
+
+    if (!Api || !Api.getToken()) {
+      throw new Error('WEB_PUSH_AUTH_REQUIRED');
+    }
+
+    var token = Api.getToken();
+    var settings = await getWebPushConfig();
+
+    if (!settings || !settings.enabled || !settings.public_key) {
+      throw new Error('WEB_PUSH_DISABLED');
+    }
+
+    var registration = await getWebPushRegistration();
+
+    if (!registration) {
+      throw new Error('WEB_PUSH_WORKER_NOT_READY');
+    }
+
+    if (Api.getToken() !== token) {
+      throw new Error('WEB_PUSH_SESSION_CHANGED');
+    }
+
+    return {
+      registration: registration,
+      publicKey: decodeApplicationServerKey(settings.public_key),
+      token: token
+    };
+  }
+
+  var webPushOperationPending = false;
+
+  async function enableWebPush(prepared) {
+    if (webPushOperationPending) {
+      throw new Error('WEB_PUSH_BUSY');
+    }
+
+    if (
+      !prepared ||
+      !Api ||
+      !Api.getToken() ||
+      Api.getToken() !== prepared.token
+    ) {
+      throw new Error('WEB_PUSH_AUTH_REQUIRED');
+    }
+
+    webPushOperationPending = true;
+
+    var subscription = null;
+
+    try {
+      var permission = Notification.permission;
+
+      if (permission === 'default') {
+        permission = await Notification.requestPermission();
+      }
+
+      if (permission !== 'granted') {
+        throw new Error('WEB_PUSH_PERMISSION_DENIED');
+      }
+
+      var manager = prepared.registration.pushManager;
+
+      // Explicit activation creates a fresh browser subscription.
+      // Avoid reusing a subscription from another account.
+      var previous = await manager.getSubscription();
+
+      if (previous) {
+        await Api.delete('/profile/web-push/subscriptions', {
+          endpoint: previous.endpoint
+        });
+
+        await previous.unsubscribe();
+      }
+
+      if (Api.getToken() !== prepared.token) {
+        throw new Error('WEB_PUSH_SESSION_CHANGED');
+      }
+
+      subscription = await manager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: prepared.publicKey
+      });
+
+      if (Api.getToken() !== prepared.token) {
+        throw new Error('WEB_PUSH_SESSION_CHANGED');
+      }
+
+      var payload = subscription.toJSON();
+
+      payload.language = language();
+
+      await Api.post(
+        '/profile/web-push/subscriptions',
+        payload,
+        { timeout: 20000 }
+      );
+
+      if (Api.getToken() !== prepared.token) {
+        throw new Error('WEB_PUSH_SESSION_CHANGED');
+      }
+
+      return true;
+    } catch (error) {
+      if (subscription) {
+        try {
+          await subscription.unsubscribe();
+        } catch (cleanupError) {
+          console.warn('[BE-FIT WEB PUSH] Cleanup failed.');
+        }
+      }
+
+      throw error;
+    } finally {
+      webPushOperationPending = false;
+    }
+  }
+
+  async function disableWebPush() {
+    if (!isWebPushSupported()) {
+      return false;
+    }
+
+    var registration = await getWebPushRegistration();
+
+    if (!registration) {
+      return false;
+    }
+
+    var subscription = await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+      return true;
+    }
+
+    var endpoint = subscription.endpoint;
+
+    // Stop browser delivery first.
+    await subscription.unsubscribe();
+
+    var notifications = await registration.getNotifications();
+
+    notifications.forEach(function (notification) {
+      notification.close();
+    });
+
+    if (Api && Api.getToken()) {
+      await Api.delete(
+        '/profile/web-push/subscriptions',
+        { endpoint: endpoint },
+        { timeout: 10000 }
+      );
+    }
+
+    return true;
+  }
+
   window.BefitPush = {
     init: init,
     registerForCurrentUser: registerForCurrentUser,
@@ -244,6 +526,13 @@
     clearAfterAccountDeletion: clearAfterAccountDeletion,
     setRouteHandler: setRouteHandler,
     takePendingRoute: takePendingRoute,
-    safeRoute: safeRoute
+    safeRoute: safeRoute,
+
+    // Browser and PWA notifications.
+    isWebPushSupported: isWebPushSupported,
+    getWebPushStatus: getWebPushStatus,
+    prepareWebPush: prepareWebPush,
+    enableWebPush: enableWebPush,
+    disableWebPush: disableWebPush
   };
 })(window, document);

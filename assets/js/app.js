@@ -1674,6 +1674,32 @@
               '</select>' +
             '</section>' +
 
+            (
+              !config.IS_NATIVE
+                ? '<section id="webPushSettingsCard" class="section-card d-none">' +
+                    '<div class="d-flex align-items-start gap-3">' +
+                      '<div class="announcement-banner-icon">' +
+                        icon('bell') +
+                      '</div>' +
+                      '<div class="flex-grow-1">' +
+                        '<h2 class="section-card-title mb-2">Notifications</h2>' +
+                        '<p class="section-card-subtitle mb-3">' +
+                          'Receive updates about your bookings, training sessions and membership.' +
+                        '</p>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div id="webPushStatus" class="small text-muted mb-3" role="status" aria-live="polite"></div>' +
+                    '<button id="webPushEnableButton" class="btn btn-brand w-100 d-none" type="button" disabled>' +
+                      'Enable notifications' +
+                    '</button>' +
+                    '<button id="webPushDisableButton" class="btn btn-outline-danger w-100 d-none" type="button">' +
+                      'Disable notifications' +
+                    '</button>' +
+                    '<div id="webPushFeedback" class="small mt-3 d-none" role="status" aria-live="polite"></div>' +
+                  '</section>'
+                : ''
+            ) +
+
             '<section class="section-card">' +
 
               '<h2 class="section-card-title mb-2">' +
@@ -1759,6 +1785,9 @@
 
       $('#pageContent').html(html);
       if (window.BefitTheme) window.BefitTheme.syncControls();
+      if (!config.IS_NATIVE && !user.must_change_password) {
+        refreshWebPushSettings();
+      }
 
     } catch (error) {
       $('#pageContent').html(
@@ -2654,6 +2683,18 @@
       'click',
       '[data-logout], #mobileLogoutButton',
       logout
+    );
+
+    $(document).on(
+      'click',
+      '#webPushEnableButton',
+      enableWebPushFromProfile
+    );
+
+    $(document).on(
+      'click',
+      '#webPushDisableButton',
+      disableWebPushFromProfile
     );
 
     $(document).on(
@@ -4656,6 +4697,201 @@
         }
       }
     );
+  }
+
+  var preparedWebPush = null;
+  var webPushUiBusy = false;
+  var webPushRefreshVersion = 0;
+
+  function webPushText(message) {
+    return window.BefitI18n
+      ? window.BefitI18n.t(message)
+      : message;
+  }
+
+  function setWebPushFeedback(message, isError) {
+    $('#webPushFeedback')
+      .removeClass('d-none text-danger text-success')
+      .addClass(isError ? 'text-danger' : 'text-success')
+      .text(webPushText(message));
+  }
+
+  async function refreshWebPushSettings() {
+    var $card = $('#webPushSettingsCard');
+
+    if (!$card.length || !Push || config.IS_NATIVE || !state.user) {
+      return;
+    }
+
+    var version = ++webPushRefreshVersion;
+    var token = Api.getToken();
+
+    preparedWebPush = null;
+
+    var $status = $('#webPushStatus');
+    var $enable = $('#webPushEnableButton');
+    var $disable = $('#webPushDisableButton');
+
+    $enable.addClass('d-none').prop('disabled', true);
+    $disable.addClass('d-none');
+
+    function isCurrent() {
+      return version === webPushRefreshVersion &&
+        token === Api.getToken() &&
+        document.getElementById('webPushSettingsCard') === $card[0];
+    }
+
+    try {
+      var status = await Push.getWebPushStatus();
+
+      if (!isCurrent()) return;
+
+      $card.removeClass('d-none');
+
+      if (status.ios && !status.standalone) {
+        $status.text(webPushText(
+          'Install BE-FIT on your Home Screen to receive notifications.'
+        ));
+        return;
+      }
+
+      if (!status.supported) {
+        $status.text(webPushText(
+          'Notifications are not supported on this browser.'
+        ));
+        return;
+      }
+
+      if (!status.enabled) {
+        $card.addClass('d-none');
+        return;
+      }
+
+      if (status.permission === 'denied') {
+        $status.text(webPushText(
+          'Notifications are blocked. Allow them in your browser settings.'
+        ));
+        return;
+      }
+
+      if (status.subscribed && status.permission === 'granted') {
+        $status.text(webPushText(
+          'Notifications are enabled on this browser.'
+        ));
+
+        $disable.removeClass('d-none');
+        return;
+      }
+
+      $status.text(webPushText(
+        'Notifications are disabled on this browser.'
+      ));
+
+      var prepared = await Push.prepareWebPush();
+
+      if (!isCurrent()) return;
+
+      preparedWebPush = prepared;
+
+      $enable.removeClass('d-none').prop('disabled', false);
+
+    } catch (error) {
+      if (!isCurrent()) return;
+
+      $card.removeClass('d-none');
+
+      $status.text(webPushText(
+        'Notifications are temporarily unavailable.'
+      ));
+    }
+  }
+
+  async function enableWebPushFromProfile() {
+    if (
+      webPushUiBusy ||
+      !preparedWebPush ||
+      !Api.getToken()
+    ) {
+      return;
+    }
+
+    webPushUiBusy = true;
+
+    var token = Api.getToken();
+    var $button = $('#webPushEnableButton');
+
+    $button.prop('disabled', true);
+
+    $('#webPushFeedback').addClass('d-none');
+
+    try {
+      await Push.enableWebPush(preparedWebPush);
+
+      if (Api.getToken() !== token) return;
+
+      await refreshWebPushSettings();
+
+      setWebPushFeedback(
+        'Notifications enabled successfully.',
+        false
+      );
+
+    } catch (error) {
+      if (Api.getToken() !== token) return;
+
+      await refreshWebPushSettings();
+
+      setWebPushFeedback(
+        'Unable to enable notifications. Please try again.',
+        true
+      );
+
+    } finally {
+      webPushUiBusy = false;
+      $button.prop('disabled', !preparedWebPush);
+    }
+  }
+
+  async function disableWebPushFromProfile() {
+    if (webPushUiBusy || !Api.getToken()) {
+      return;
+    }
+
+    webPushUiBusy = true;
+
+    var token = Api.getToken();
+    var $button = $('#webPushDisableButton');
+
+    $button.prop('disabled', true);
+
+    $('#webPushFeedback').addClass('d-none');
+
+    try {
+      await Push.disableWebPush();
+
+      if (Api.getToken() !== token) return;
+
+      await refreshWebPushSettings();
+
+      setWebPushFeedback(
+        'Notifications disabled successfully.',
+        false
+      );
+
+    } catch (error) {
+      if (Api.getToken() !== token) return;
+
+      await refreshWebPushSettings();
+
+      setWebPushFeedback(
+        'Unable to disable notifications. Please try again.',
+        true
+      );
+
+    } finally {
+      webPushUiBusy = false;
+      $button.prop('disabled', false);
+    }
   }
 
   async function logout() {

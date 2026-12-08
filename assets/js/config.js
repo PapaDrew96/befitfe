@@ -40,7 +40,7 @@
 
   window.BEFIT_CONFIG = Object.freeze({
     APP_NAME: 'BE-FIT Training Center',
-    BUILD_VERSION: '27',
+    BUILD_VERSION: '28',
     IS_NATIVE: isNative,
     PLATFORM: platform,
     API_BASE_URL: apiBaseUrl,
