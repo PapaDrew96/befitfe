@@ -15,7 +15,6 @@ const APP_SHELL = [
   './assets/js/config.js?v=28',
   './assets/js/i18n.js?v=28',
   './assets/js/api.js?v=28',
-  './assets/js/push.js?v=28',
   './assets/js/api.js?v=28',
   './assets/js/push.js?v=28',
   './assets/js/app.js?v=28',
