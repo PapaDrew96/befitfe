@@ -1,234 +1,231 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#db5726">
-  <meta name="description" content="BE-FIT Training Center booking application">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="BE-FIT">
-  <title>BE-FIT Training Center</title>
-
-  <link rel="manifest" href="manifest.webmanifest?v=19">
-  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png?v=19">
-  <link rel="apple-touch-icon" href="assets/img/icon-192.png?v=19">
-
-  <link rel="preload" as="image" href="assets/img/logo1.png?v=19">
-
-  <script src="assets/js/theme.js?v=33"></script>
-  <link href="assets/vendor/bootstrap/css/bootstrap.min.css?v=20" rel="stylesheet">
-  <link href="assets/css/style.css?v=26" rel="stylesheet">
-  <link href="assets/css/theme.css?v=33" rel="stylesheet">
-</head>
-<body>
-  <noscript>
-    <div class="alert alert-danger m-3">BE-FIT requires JavaScript to run.</div>
-  </noscript>
-
-  <div id="authView" class="auth-view">
-    <div class="auth-shell">
-      <section class="auth-brand-panel" aria-hidden="true">
-        <div class="auth-brand-content">
-          <img decoding="async" fetchpriority="high" src="assets/img/logo1.png?v=19" class="auth-logo-large" alt="">
-          <p class="eyebrow text-white-50 mb-2">BE-FIT TRAINING CENTER</p>
-          <h1>Book your training time in seconds.</h1>
-          <p class="auth-brand-copy">See the weekly program, reserve an available place, and keep your schedule organized from your phone.</p>
-        </div>
-      </section>
-
-      <section class="auth-form-panel">
-        <div class="auth-form-wrap">
-          <div class="theme-auth-controls">
-            <label for="authThemeSelect" class="visually-hidden">Appearance</label>
-            <select id="authThemeSelect" class="form-select theme-select" data-theme-select>
-              <option value="light">Light mode</option>
-              <option value="dark">Dark mode</option>
-              <option value="system">System default</option>
-            </select>
-            <div class="language-switch language-switch-auth" aria-label="Language"><button type="button" data-language="en">EN</button><button type="button" data-language="el">EL</button></div>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#db5726">
+    <meta name="description" content="BE-FIT Training Center booking application">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BE-FIT">
+    <title>BE-FIT Training Center</title>
+    <link rel="manifest" href="manifest.webmanifest?v=19">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png?v=19">
+    <link rel="apple-touch-icon" href="assets/img/icon-192.png?v=19">
+    <link rel="preload" as="image" href="assets/img/logo1.png?v=19">
+    <script src="assets/js/theme.js?v=34"></script>
+    <link href="assets/vendor/bootstrap/css/bootstrap.min.css?v=20" rel="stylesheet">
+    <link href="assets/css/style.css?v=26" rel="stylesheet">
+    <link href="assets/css/theme.css?v=34" rel="stylesheet">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-2064-2752.jpeg" media="(device-width: 1032px) and (device-height: 1376px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-2048-2732.jpeg" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1668-2420.jpeg" media="(device-width: 834px) and (device-height: 1210px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1668-2388.jpeg" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1668-2224.jpeg" media="(device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1536-2048.jpeg" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1640-2360.jpeg" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1620-2160.jpeg" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1488-2266.jpeg" media="(device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1320-2868.jpeg" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1206-2622.jpeg" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1260-2736.jpeg" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1290-2796.jpeg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1179-2556.jpeg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1170-2532.jpeg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1284-2778.jpeg" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1080-2340.jpeg" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1242-2688.jpeg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1125-2436.jpeg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-828-1792.jpeg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-1242-2208.jpeg" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-750-1334.jpeg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+    <link rel="apple-touch-startup-image" href="assets/img/splash/apple-splash-640-1136.jpeg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  </head>
+  <body>
+    <noscript>
+      <div class="alert alert-danger m-3">BE-FIT requires JavaScript to run.</div>
+    </noscript>
+    <div id="authView" class="auth-view">
+      <div class="auth-shell">
+        <section class="auth-brand-panel" aria-hidden="true">
+          <div class="auth-brand-content">
+            <img decoding="async" fetchpriority="high" src="assets/img/logo1.png?v=19" class="auth-logo-large" alt="">
+            <p class="eyebrow text-white-50 mb-2">BE-FIT TRAINING CENTER</p>
+            <h1>Book your training time in seconds.</h1>
+            <p class="auth-brand-copy">See the weekly program, reserve an available place, and keep your schedule organized from your phone.</p>
           </div>
-          <div class="d-lg-none text-center mb-4">
-            <img decoding="async" src="assets/img/logo1.png?v=19" class="auth-logo-mobile" alt="BE-FIT Training Center">
-          </div>
-          <p class="eyebrow text-brand mb-2">MEMBER ACCESS</p>
-          <h2 class="auth-title">Welcome back</h2>
-          <p class="text-muted mb-4">Sign in with the email address or phone number registered by the gym.</p>
-
-          <form id="loginForm" onsubmit="return false;" novalidate>
-            <div class="mb-3">
-              <label for="loginInput" class="form-label">Email or phone</label>
-              <input id="loginInput" class="form-control form-control-lg" autocomplete="username" required>
+        </section>
+        <section class="auth-form-panel">
+          <div class="auth-form-wrap">
+            <div class="theme-auth-controls">
+              <label for="authThemeSelect" class="visually-hidden">Appearance</label>
+              <select id="authThemeSelect" class="form-select theme-select" data-theme-select="">
+                <option value="light">Light mode</option>
+                <option value="dark">Dark mode</option>
+                <option value="system">System default</option>
+              </select>
+              <div class="language-switch language-switch-auth" aria-label="Language"><button type="button" data-language="en">EN</button><button type="button" data-language="el">EL</button></div>
             </div>
-            <div class="mb-3">
-              <label for="passwordInput" class="form-label">Password</label>
-              <div class="password-field">
-                <input id="passwordInput" type="password" class="form-control form-control-lg" autocomplete="current-password" required>
-                <button class="password-toggle" type="button" data-toggle-password="#passwordInput" aria-label="Show password">
-                  <span data-icon="eye"></span>
-                </button>
+            <div class="d-lg-none text-center mb-4">
+              <img decoding="async" src="assets/img/logo1.png?v=19" class="auth-logo-mobile" alt="BE-FIT Training Center">
+            </div>
+            <p class="eyebrow text-brand mb-2">MEMBER ACCESS</p>
+            <h2 class="auth-title">Welcome back</h2>
+            <p class="text-muted mb-4">Sign in with the email address or phone number registered by the gym.</p>
+            <form id="loginForm" onsubmit="return false;" novalidate="">
+              <div class="mb-3">
+                <label for="loginInput" class="form-label">Email or phone</label>
+                <input id="loginInput" class="form-control form-control-lg" autocomplete="username" required="">
               </div>
-            </div>
-
-            <div class="d-flex justify-content-end mb-3"><button class="btn btn-link btn-sm p-0 text-decoration-none" type="button" data-forgot-password>Forgot password?</button></div>
-            <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
-
-            <button id="loginButton" type="submit" class="btn btn-brand btn-lg w-100">
-              <span class="button-label">Sign in</span>
-              <span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span>
-            </button>
-          </form>
-
-          <p class="small text-muted text-center mt-4 mb-2">Need an account? Ask the gym administrator to create your member profile.</p>
-          <p class="small text-center mb-0"><a href="privacy.html" class="text-decoration-none">Privacy Policy</a></p>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <div id="appShell" class="app-shell d-none">
-    <aside id="desktopSidebar" class="app-sidebar d-none d-lg-flex">
-      <div class="sidebar-brand">
-        <img decoding="async" src="assets/img/logo1.png?v=19" alt="BE-FIT" class="sidebar-logo">
-        <div>
-          <strong id="sidebarGymName">BE-FIT</strong>
-          <small>Training Center</small>
-        </div>
+              <div class="mb-3">
+                <label for="passwordInput" class="form-label">Password</label>
+                <div class="password-field">
+                  <input id="passwordInput" type="password" class="form-control form-control-lg" autocomplete="current-password" required="">
+                  <button class="password-toggle" type="button" data-toggle-password="#passwordInput" aria-label="Show password">
+                    <span data-icon="eye"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end mb-3"><button class="btn btn-link btn-sm p-0 text-decoration-none" type="button" data-forgot-password="">Forgot password?</button></div>
+              <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
+              <button id="loginButton" type="submit" class="btn btn-brand btn-lg w-100">
+                <span class="button-label">Sign in</span>
+                <span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span>
+              </button>
+            </form>
+            <p class="small text-muted text-center mt-4 mb-2">Need an account? Ask the gym administrator to create your member profile.</p>
+            <p class="small text-center mb-0"><a href="privacy.html" class="text-decoration-none">Privacy Policy</a></p>
+          </div>
+        </section>
       </div>
-      <nav id="desktopNav" class="sidebar-nav" aria-label="Primary"></nav>
-      <div class="sidebar-footer">
-        <button class="sidebar-user-card" type="button" data-route="#/profile">
-          <span id="sidebarAvatar" class="avatar"></span>
-          <span class="min-w-0 text-start">
+    </div>
+    <div id="appShell" class="app-shell d-none">
+      <aside id="desktopSidebar" class="app-sidebar d-none d-lg-flex">
+        <div class="sidebar-brand">
+          <img decoding="async" src="assets/img/logo1.png?v=19" alt="BE-FIT" class="sidebar-logo">
+          <div>
+            <strong id="sidebarGymName">BE-FIT</strong>
+            <small>Training Center</small>
+          </div>
+        </div>
+        <nav id="desktopNav" class="sidebar-nav" aria-label="Primary"></nav>
+        <div class="sidebar-footer">
+          <button class="sidebar-user-card" type="button" data-route="#/profile">
+            <span id="sidebarAvatar" class="avatar"></span>
+            <span class="min-w-0 text-start">
             <strong id="sidebarUserName" class="d-block text-truncate"></strong>
             <small id="sidebarUserRole" class="text-muted text-capitalize"></small>
           </span>
-          <span data-icon="chevron-right" class="ms-auto"></span>
+            <span data-icon="chevron-right" class="ms-auto"></span>
+          </button>
+        </div>
+      </aside>
+      <div class="app-main">
+        <header class="app-header">
+          <div class="header-left">
+            <button id="mobileMenuButton" class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Open menu">
+              <span data-icon="menu"></span>
+            </button>
+            <div>
+              <p id="pageEyebrow" class="header-eyebrow mb-0"></p>
+              <h1 id="pageTitle" class="header-title mb-0">Schedule</h1>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div class="language-switch" aria-label="Language"><button type="button" data-language="en">EN</button><button type="button" data-language="el">EL</button></div>
+            <button id="installAppButton" class="btn btn-soft d-none" type="button">
+              <span data-icon="download"></span>
+              <span class="d-none d-sm-inline">Install app</span>
+            </button>
+            <button id="headerProfileButton" class="header-profile" type="button" data-route="#/profile" aria-label="Open profile">
+              <span id="headerAvatar" class="avatar avatar-sm"></span>
+            </button>
+          </div>
+        </header>
+        <main id="pageContent" class="page-content" tabindex="-1"></main>
+        <nav id="mobileBottomNav" class="mobile-bottom-nav d-lg-none" aria-label="Bottom navigation"></nav>
+      </div>
+    </div>
+    <div class="offcanvas offcanvas-start mobile-drawer" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+      <div class="offcanvas-header border-bottom">
+        <div class="sidebar-brand mb-0">
+          <img decoding="async" src="assets/img/logo1.png?v=19" alt="BE-FIT" class="sidebar-logo">
+          <div>
+            <strong id="mobileGymName">BE-FIT</strong>
+            <small>Training Center</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column">
+        <nav id="mobileDrawerNav" class="sidebar-nav flex-grow-1"></nav>
+        <button id="mobileLogoutButton" class="btn btn-outline-danger w-100 mt-3" type="button">
+          <span data-icon="log-out"></span> Log out
         </button>
       </div>
-    </aside>
-
-    <div class="app-main">
-      <header class="app-header">
-        <div class="header-left">
-          <button id="mobileMenuButton" class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Open menu">
-            <span data-icon="menu"></span>
-          </button>
-          <div>
-            <p id="pageEyebrow" class="header-eyebrow mb-0"></p>
-            <h1 id="pageTitle" class="header-title mb-0">Schedule</h1>
-          </div>
-        </div>
-        <div class="header-actions">
-          <div class="language-switch" aria-label="Language"><button type="button" data-language="en">EN</button><button type="button" data-language="el">EL</button></div>
-          <button id="installAppButton" class="btn btn-soft d-none" type="button">
-            <span data-icon="download"></span>
-            <span class="d-none d-sm-inline">Install app</span>
-          </button>
-          <button id="headerProfileButton" class="header-profile" type="button" data-route="#/profile" aria-label="Open profile">
-            <span id="headerAvatar" class="avatar avatar-sm"></span>
-          </button>
-        </div>
-      </header>
-
-      <main id="pageContent" class="page-content" tabindex="-1"></main>
-      <nav id="mobileBottomNav" class="mobile-bottom-nav d-lg-none" aria-label="Bottom navigation"></nav>
     </div>
-  </div>
-
-  <div class="offcanvas offcanvas-start mobile-drawer" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
-    <div class="offcanvas-header border-bottom">
-      <div class="sidebar-brand mb-0">
-        <img decoding="async" src="assets/img/logo1.png?v=19" alt="BE-FIT" class="sidebar-logo">
-        <div>
-          <strong id="mobileGymName">BE-FIT</strong>
-          <small>Training Center</small>
+    <div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
+      <div id="appModalDialog" class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p id="appModalEyebrow" class="modal-eyebrow mb-1"></p>
+              <h2 id="appModalTitle" class="modal-title fs-5"></h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div id="appModalBody" class="modal-body"></div>
+          <div id="appModalFooter" class="modal-footer"></div>
         </div>
       </div>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
-    <div class="offcanvas-body d-flex flex-column">
-      <nav id="mobileDrawerNav" class="sidebar-nav flex-grow-1"></nav>
-      <button id="mobileLogoutButton" class="btn btn-outline-danger w-100 mt-3" type="button">
-        <span data-icon="log-out"></span> Log out
-      </button>
-    </div>
-  </div>
-
-  <div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
-    <div id="appModalDialog" class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <div>
-            <p id="appModalEyebrow" class="modal-eyebrow mb-1"></p>
-            <h2 id="appModalTitle" class="modal-title fs-5"></h2>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div id="appModalBody" class="modal-body"></div>
-        <div id="appModalFooter" class="modal-footer"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content">
-        <div class="modal-body text-center p-4">
-          <div id="confirmIcon" class="confirm-icon mb-3"><span data-icon="alert-circle"></span></div>
-          <h2 id="confirmTitle" class="fs-5 mb-2">Are you sure?</h2>
-          <p id="confirmMessage" class="text-muted mb-4"></p>
-          <div class="d-grid gap-2">
-            <button id="confirmActionButton" class="btn btn-danger" type="button">Confirm</button>
-            <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+          <div class="modal-body text-center p-4">
+            <div id="confirmIcon" class="confirm-icon mb-3"><span data-icon="alert-circle"></span></div>
+            <h2 id="confirmTitle" class="fs-5 mb-2">Are you sure?</h2>
+            <p id="confirmMessage" class="text-muted mb-4"></p>
+            <div class="d-grid gap-2">
+              <button id="confirmActionButton" class="btn btn-danger" type="button">Confirm</button>
+              <button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
-
-  <div id="globalLoader" class="global-loader d-none" aria-hidden="true">
-  <div class="loader-card">
-    <div class="spinner-border text-brand" role="status">
-      <span class="visually-hidden">Loading...</span>
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+    <div id="globalLoader" class="global-loader d-none" aria-hidden="true">
+      <div class="loader-card">
+        <div class="spinner-border text-brand" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <span>Loading…</span>
+      </div>
+      <div class="christmas-loader" role="status">
+        <div class="christmas-snow" aria-hidden="true">
+          <span>❄</span>
+          <span>❅</span>
+          <span>❄</span>
+          <span>❆</span>
+          <span>❄</span>
+          <span>❅</span>
+          <span>❄</span>
+          <span>❆</span>
+        </div>
+        <img src="assets/img/logo-christmas.png?v=1" class="christmas-loader-logo" alt="BE-FIT Training Center">
+        <div class="christmas-progress">
+          <span></span>
+        </div>
+        <span class="christmas-loading-text">Loading…</span>
+      </div>
     </div>
-    <span>Loading…</span>
-  </div>
-
-  <div class="christmas-loader" role="status">
-    <div class="christmas-snow" aria-hidden="true">
-      <span>❄</span>
-      <span>❅</span>
-      <span>❄</span>
-      <span>❆</span>
-      <span>❄</span>
-      <span>❅</span>
-      <span>❄</span>
-      <span>❆</span>
-    </div>
-
-    <img
-      src="assets/img/logo-christmas.png?v=1"
-      class="christmas-loader-logo"
-      alt="BE-FIT Training Center"
-    >
-
-    <div class="christmas-progress">
-      <span></span>
-    </div>
-
-    <span class="christmas-loading-text">Loading…</span>
-  </div>
-</div>
-
-  <script defer src="assets/vendor/jquery/jquery.min.js?v=20"></script>
-  <script defer src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js?v=20"></script>
-  <script defer src="assets/js/config.js?v=33"></script>
-  <script defer src="assets/js/i18n.js?v=33"></script>
-  <script defer src="assets/js/api.js?v=33"></script>
-  <script defer src="assets/js/push.js?v=33"></script>
-  <script defer src="assets/js/app.js?v=33"></script>
-</body>
+    <script defer="" src="assets/vendor/jquery/jquery.min.js?v=20"></script>
+    <script defer="" src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js?v=20"></script>
+    <script defer="" src="assets/js/config.js?v=34"></script>
+    <script defer="" src="assets/js/i18n.js?v=34"></script>
+    <script defer="" src="assets/js/api.js?v=34"></script>
+    <script defer="" src="assets/js/push.js?v=34"></script>
+    <script defer="" src="assets/js/app.js?v=34"></script>
+  </body>
 </html>
