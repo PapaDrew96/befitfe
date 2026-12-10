@@ -744,14 +744,30 @@
   }
 
   function registerPushForCurrentUser() {
-    if (!Push || !config.IS_NATIVE || !state.user) {
+    if (!Push || !state.user || state.user.must_change_password) {
       return;
     }
 
-    Push.registerForCurrentUser().catch(function (error) {
-      if (window.console && console.warn) {
-        console.warn('[BE-FIT PUSH] Registration lifecycle failed.', error);
-      }
+    if (config.IS_NATIVE) {
+      Push.registerForCurrentUser().catch(function (error) {
+        console.warn(
+          '[BE-FIT PUSH] Registration lifecycle failed.',
+          error
+        );
+      });
+
+      return;
+    }
+
+    if (!Api.hasPersistentSession()) {
+      return;
+    }
+
+    Push.rebindExistingWebPush().catch(function (error) {
+      console.warn(
+        '[BE-FIT WEB PUSH] Subscription rebind failed.',
+        error
+      );
     });
   }
 
@@ -871,6 +887,15 @@
 
     hydrateIcons(document);
     bindGlobalEvents();
+    $('#rememberMeContainer').toggleClass(
+      'd-none',
+      !Api.supportsPersistentLogin()
+    );
+
+    $('#rememberMe').prop(
+      'checked',
+      Api.getRememberMe()
+    );
     registerPwa();
 
     if (Push) {
@@ -894,7 +919,7 @@
 
     var token = Api.getToken();
 
-    if (!token) {
+    if (!token && !Api.hasPersistentSession()) {
       showLogin();
       return;
     }
@@ -907,6 +932,9 @@
     showLoader(true);
 
   try {
+      if (!Api.getToken() && Api.hasPersistentSession()) {
+        await Api.refreshSession('');
+      }
       var response =
         await Api.get('/auth/me');
 
@@ -2456,27 +2484,45 @@
           'Signing in…'
         );
 
-        // A login attempt must start from a clean local auth state.
-        // This prevents an expired token/user object from surviving between accounts.
-        Api.clearSession();
-        state.user = null;
+        var webPersistentSupported = Api.supportsPersistentLogin();
+
+        var rememberMe =
+          webPersistentSupported &&
+          $('#rememberMe').is(':checked');
+
+        if (webPersistentSupported) {
+          Api.setRememberMe(rememberMe);
+        }
 
         try {
-          var response =
-            await Api.post(
+          var response = await Api.withAuthLock(async function () {
+            Api.clearSession();
+            state.user = null;
+
+            var body = {
+              login: login,
+              password: password
+            };
+
+            var options = {
+              auth: false
+            };
+
+            if (webPersistentSupported) {
+              body.remember_me = rememberMe;
+              options.credentials = true;
+            }
+
+            var result = await Api.post(
               '/auth/login',
-              {
-                login: login,
-                password: password
-              },
-              {
-                auth: false
-              }
+              body,
+              options
             );
 
-          Api.setToken(
-            response.data.token
-          );
+            Api.acceptLogin(result.data);
+
+            return result;
+          });
 
           saveUser(
             response.data.user
@@ -3227,41 +3273,107 @@
           'Changing…'
         );
 
-        try {
-          await Api.put(
-            '/profile/password',
-            serializeForm(
-              $form
-            )
-          );
+        var passwordData = serializeForm($form);
 
-          Api.clearSession();
+var loginIdentifier = state.user
+  ? (state.user.email || state.user.phone || '')
+  : '';
 
-          state.user =
-            null;
+var wasTemporaryPassword = !!(
+  state.user && state.user.must_change_password
+);
 
-          appModal.hide();
+var autoLogin =
+  wasTemporaryPassword &&
+  Api.supportsPersistentLogin() &&
+  Api.getRememberMe() &&
+  !!loginIdentifier;
 
-          toast(
-            'Password changed. Sign in again with your new password.',
-            'success'
-          );
+var passwordChanged = false;
 
-          showLogin();
+try {
+  await Api.put(
+    '/profile/password',
+    passwordData
+  );
 
-        } catch (error) {
-          toast(
-            Api.errorMessage(error),
-            'danger'
-          );
+  passwordChanged = true;
 
-        } finally {
-          setBusy(
-            $button,
-            false,
-            'Change password'
-          );
+  Api.clearSession();
+  state.user = null;
+
+  appModal.hide();
+
+  if (autoLogin) {
+    var response = await Api.withAuthLock(async function () {
+      var result = await Api.post(
+        '/auth/login',
+        {
+          login: loginIdentifier,
+          password: passwordData.new_password,
+          remember_me: true
+        },
+        {
+          auth: false,
+          credentials: true
         }
+      );
+
+      Api.acceptLogin(result.data);
+
+      return result;
+    });
+
+    saveUser(response.data.user);
+
+    window.location.hash =
+      state.user.role === 'admin'
+        ? '#/admin/dashboard'
+        : '#/schedule';
+
+    toast('Password changed successfully.', 'success');
+
+    showApp();
+
+  } else {
+    toast(
+      'Password changed. Sign in again with your new password.',
+      'success'
+    );
+
+    showLogin();
+  }
+
+} catch (error) {
+  if (passwordChanged) {
+    Api.clearSession();
+    state.user = null;
+
+    showLogin();
+
+    toast(
+      'Password changed. Sign in again with your new password.',
+      'success'
+    );
+  } else {
+    toast(
+      Api.errorMessage(error),
+      'danger'
+    );
+  }
+
+} finally {
+  passwordData.current_password = '';
+  passwordData.new_password = '';
+
+  $form.find('input[type="password"]').val('');
+
+  setBusy(
+    $button,
+    false,
+    'Change password'
+  );
+}
       }
     );
 
@@ -4719,6 +4831,47 @@
         }
       }
     );
+
+    window.addEventListener('storage', function (event) {
+  if (
+    event.key !== null &&
+    event.key !== config.AUTH_SESSION_KEY &&
+    event.key !== config.TOKEN_KEY &&
+    event.key !== config.PERSISTENT_LOGIN_KEY &&
+    event.key !== config.USER_KEY
+  ) {
+    return;
+  }
+
+  if (!state.user) {
+    return;
+  }
+
+  var storedUser = null;
+
+  try {
+    storedUser = JSON.parse(
+      localStorage.getItem(config.USER_KEY) || 'null'
+    );
+  } catch (error) {
+    storedUser = null;
+  }
+
+  if (
+    !Api.getToken() ||
+    !storedUser ||
+    String(storedUser.id) !== String(state.user.id)
+  ) {
+    state.routeVersion += 1;
+    state.user = null;
+
+    appModal.hide();
+    confirmModal.hide();
+
+    closeMobileDrawer();
+    showLogin();
+  }
+});
   }
 
   var preparedWebPush = null;
@@ -4746,7 +4899,7 @@
     }
 
     var version = ++webPushRefreshVersion;
-    var token = Api.getToken();
+    var sessionIdentity = Api.getSessionIdentity();
 
     preparedWebPush = null;
 
@@ -4759,7 +4912,7 @@
 
     function isCurrent() {
       return version === webPushRefreshVersion &&
-        token === Api.getToken() &&
+        Api.isSameSession(sessionIdentity) &&
         document.getElementById('webPushSettingsCard') === $card[0];
     }
 
@@ -4844,7 +4997,7 @@
 
     webPushUiBusy = true;
 
-    var token = Api.getToken();
+    var sessionIdentity = Api.getSessionIdentity();
     var $button = $('#webPushEnableButton');
 
     $button.prop('disabled', true);
@@ -4854,7 +5007,7 @@
     try {
       await Push.enableWebPush(preparedWebPush);
 
-      if (Api.getToken() !== token) return;
+      if (!Api.isSameSession(sessionIdentity)) return;
 
       await refreshWebPushSettings();
 
@@ -4864,7 +5017,7 @@
       );
 
     } catch (error) {
-      if (Api.getToken() !== token) return;
+      if (!Api.isSameSession(sessionIdentity)) return;
 
       await refreshWebPushSettings();
 
@@ -4886,7 +5039,7 @@
 
     webPushUiBusy = true;
 
-    var token = Api.getToken();
+    var sessionIdentity = Api.getSessionIdentity();
     var $button = $('#webPushDisableButton');
 
     $button.prop('disabled', true);
@@ -4896,7 +5049,7 @@
     try {
       await Push.disableWebPush();
 
-      if (Api.getToken() !== token) return;
+      if (!Api.isSameSession(sessionIdentity)) return;
 
       await refreshWebPushSettings();
 
@@ -4906,7 +5059,7 @@
       );
 
     } catch (error) {
-      if (Api.getToken() !== token) return;
+      if (!Api.isSameSession(sessionIdentity)) return;
 
       await refreshWebPushSettings();
 
@@ -4922,9 +5075,7 @@
   }
 
   async function logout() {
-    if (
-      !Api.getToken()
-    ) {
+    if (!Api.getToken() && !Api.hasPersistentSession()) {
       showLogin();
       return;
     }
@@ -4933,40 +5084,30 @@
 
     try {
       if (Push) {
-        await Push.unregisterCurrentUser();
+        try {
+          await Push.unregisterCurrentUser();
+        } catch (error) {
+          console.warn('[BE-FIT PUSH] Logout cleanup failed.', error);
+        }
       }
 
-      await Api.post(
-        '/auth/logout',
-        {}
-      );
+      await Api.logout();
 
-    } catch (e) {
-      /* local session is still cleared */
+      state.user = null;
+      state.currentSchedule = null;
+      state.weekDate = null;
+      state.selectedDate = null;
 
-    } finally {
-      Api.clearSession();
-
-      state.user =
-        null;
-
-      state.currentSchedule =
-        null;
-
-      state.weekDate =
-        null;
-
-      state.selectedDate =
-        null;
-
-      window.location.hash =
-        '';
+      window.location.hash = '';
 
       closeMobileDrawer();
-
-      showLoader(false);
-
       showLogin();
+
+    } catch (error) {
+      toast(Api.errorMessage(error), 'danger');
+
+    } finally {
+      showLoader(false);
     }
   }
 

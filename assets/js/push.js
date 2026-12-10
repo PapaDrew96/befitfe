@@ -365,7 +365,7 @@
       return result;
     }
 
-    var token = Api.getToken();
+    var sessionIdentity = Api.getSessionIdentity();
     var settings = await getWebPushConfig();
 
     result.enabled = !!(settings && settings.enabled);
@@ -388,7 +388,7 @@
       return result;
     }
 
-    if (Api.getToken() !== token) {
+    if (!Api.isSameSession(sessionIdentity)) {
       throw new Error('WEB_PUSH_SESSION_CHANGED');
     }
 
@@ -399,7 +399,7 @@
       }
     );
 
-    if (Api.getToken() !== token) {
+    if (!Api.isSameSession(sessionIdentity)) {
       throw new Error('WEB_PUSH_SESSION_CHANGED');
     }
 
@@ -432,7 +432,7 @@
       throw new Error('WEB_PUSH_AUTH_REQUIRED');
     }
 
-    var token = Api.getToken();
+    var sessionIdentity = Api.getSessionIdentity();
     var settings = await getWebPushConfig();
 
     if (!settings || !settings.enabled || !settings.public_key) {
@@ -445,14 +445,14 @@
       throw new Error('WEB_PUSH_WORKER_NOT_READY');
     }
 
-    if (Api.getToken() !== token) {
+    if (!Api.isSameSession(sessionIdentity)) {
       throw new Error('WEB_PUSH_SESSION_CHANGED');
     }
 
     return {
       registration: registration,
       publicKey: decodeApplicationServerKey(settings.public_key),
-      token: token
+      sessionIdentity: sessionIdentity
     };
   }
 
@@ -467,7 +467,7 @@
       !prepared ||
       !Api ||
       !Api.getToken() ||
-      Api.getToken() !== prepared.token
+      !Api.isSameSession(prepared.sessionIdentity)
     ) {
       throw new Error('WEB_PUSH_AUTH_REQUIRED');
     }
@@ -492,16 +492,21 @@
       // Explicit activation creates a fresh browser subscription.
       // Avoid reusing a subscription from another account.
       var previous = await manager.getSubscription();
+      if (!Api.isSameSession(prepared.sessionIdentity)) {
+        throw new Error('WEB_PUSH_SESSION_CHANGED');
+      }
 
       if (previous) {
         await Api.delete('/profile/web-push/subscriptions', {
           endpoint: previous.endpoint
         });
-
+        if (!Api.isSameSession(prepared.sessionIdentity)) {
+          throw new Error('WEB_PUSH_SESSION_CHANGED');
+        }
         await previous.unsubscribe();
       }
 
-      if (Api.getToken() !== prepared.token) {
+      if (!Api.isSameSession(prepared.sessionIdentity)) {
         throw new Error('WEB_PUSH_SESSION_CHANGED');
       }
 
@@ -510,7 +515,7 @@
         applicationServerKey: prepared.publicKey
       });
 
-      if (Api.getToken() !== prepared.token) {
+      if (!Api.isSameSession(prepared.sessionIdentity)) {
         throw new Error('WEB_PUSH_SESSION_CHANGED');
       }
 
@@ -524,7 +529,7 @@
         { timeout: 20000 }
       );
 
-      if (Api.getToken() !== prepared.token) {
+      if (!Api.isSameSession(prepared.sessionIdentity)) {
         throw new Error('WEB_PUSH_SESSION_CHANGED');
       }
 
@@ -544,6 +549,70 @@
     }
   }
 
+  async function rebindExistingWebPush() {
+    if (
+      !Api ||
+      !Api.hasPersistentSession() ||
+      !Api.getToken() ||
+      !isWebPushSupported() ||
+      Notification.permission !== 'granted' ||
+      webPushOperationPending
+    ) {
+      return false;
+    }
+
+    var sessionIdentity = Api.getSessionIdentity();
+
+    webPushOperationPending = true;
+
+    try {
+      var registration = await getWebPushRegistration();
+
+      if (!registration || !Api.isSameSession(sessionIdentity)) {
+        return false;
+      }
+
+      var subscription =
+        await registration.pushManager.getSubscription();
+
+      if (!subscription || !Api.isSameSession(sessionIdentity)) {
+        return false;
+      }
+
+      var response = await Api.post(
+        '/profile/web-push/status',
+        {
+          endpoint: subscription.endpoint
+        }
+      );
+
+      if (!Api.isSameSession(sessionIdentity)) {
+        return false;
+      }
+
+      var status = response.data || {};
+
+      if (!status.enabled || !status.registered) {
+        return false;
+      }
+
+      var payload = subscription.toJSON();
+
+      payload.language = language();
+      payload.rebind_only = true;
+
+      await Api.post(
+        '/profile/web-push/subscriptions',
+        payload,
+        { timeout: 20000 }
+      );
+
+      return Api.isSameSession(sessionIdentity);
+
+    } finally {
+      webPushOperationPending = false;
+    }
+  }
   async function disableWebPush() {
     if (!isWebPushSupported()) {
       return false;
@@ -597,6 +666,7 @@
     getWebPushStatus: getWebPushStatus,
     prepareWebPush: prepareWebPush,
     enableWebPush: enableWebPush,
-    disableWebPush: disableWebPush
+    disableWebPush: disableWebPush,
+    rebindExistingWebPush: rebindExistingWebPush,
   };
 })(window, document);
