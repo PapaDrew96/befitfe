@@ -19,7 +19,8 @@ const APP_SHELL = [
   './assets/js/app.js?v=31',
   './assets/img/logo1.png?v=19',
   './assets/img/icon-192.png?v=19',
-  './assets/img/icon-512.png?v=19'
+  './assets/img/icon-512.png?v=19',
+  './assets/img/logo-christmas.png?v=1',
 ];
 
 self.addEventListener('install', event => {

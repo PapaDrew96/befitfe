@@ -2159,3 +2159,109 @@ input:-webkit-autofill:focus {
   right: 12px;
   transform: translateY(-50%);
 }
+
+/* BE-FIT Christmas startup loader */
+.christmas-loader {
+  display: none;
+}
+
+.global-loader.is-christmas {
+  background: var(--surface);
+  backdrop-filter: none;
+  overflow: hidden;
+}
+
+.global-loader.is-christmas .loader-card {
+  display: none;
+}
+
+.global-loader.is-christmas .christmas-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.christmas-loader-logo {
+  width: clamp(180px, 60vw, 260px);
+  height: auto;
+  position: relative;
+  z-index: 1;
+  animation: christmas-float 2.8s ease-in-out infinite;
+}
+
+.christmas-loading-text {
+  color: var(--brand);
+  font-size: .85rem;
+  font-weight: 650;
+  letter-spacing: 1px;
+}
+
+.christmas-progress {
+  width: 140px;
+  height: 4px;
+  border-radius: 20px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.christmas-progress span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  animation: christmas-progress 1.6s ease-in-out infinite;
+}
+
+.christmas-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-snow span {
+  position: absolute;
+  top: -40px;
+  color: var(--brand);
+  opacity: .25;
+  font-size: 19px;
+  animation: christmas-snowfall 7s linear infinite;
+}
+
+.christmas-snow span:nth-child(1) { left: 8%; animation-delay: -1s; }
+.christmas-snow span:nth-child(2) { left: 20%; animation-delay: -4s; }
+.christmas-snow span:nth-child(3) { left: 33%; animation-delay: -2s; }
+.christmas-snow span:nth-child(4) { left: 45%; animation-delay: -6s; }
+.christmas-snow span:nth-child(5) { left: 58%; animation-delay: -3s; }
+.christmas-snow span:nth-child(6) { left: 72%; animation-delay: -5s; }
+.christmas-snow span:nth-child(7) { left: 85%; animation-delay: -2s; }
+.christmas-snow span:nth-child(8) { left: 95%; animation-delay: -4s; }
+
+@keyframes christmas-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes christmas-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+@keyframes christmas-snowfall {
+  from { transform: translateY(-40px) rotate(0deg); }
+  to { transform: translateY(110vh) rotate(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-loader-logo,
+  .christmas-progress span {
+    animation: none;
+  }
+
+  .christmas-snow {
+    display: none;
+  }
+}

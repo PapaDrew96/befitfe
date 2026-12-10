@@ -851,6 +851,13 @@
     return false;
   }
 
+  function isChristmasSeason() {
+    var now = new Date();
+    var month = now.getMonth() + 1;
+    var day = now.getDate();
+
+    return month === 12 || (month === 1 && day <= 7);
+  }
   async function boot() {
     appModal =
       new bootstrap.Modal(
@@ -892,9 +899,14 @@
       return;
     }
 
+    $('#globalLoader').toggleClass(
+    'is-christmas',
+      isChristmasSeason()
+    );
+
     showLoader(true);
 
-    try {
+  try {
       var response =
         await Api.get('/auth/me');
 
@@ -923,6 +935,7 @@
 
     } finally {
       showLoader(false);
+      $('#globalLoader').removeClass('is-christmas');
     }
   }
 
