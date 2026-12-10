@@ -3,6 +3,7 @@
 
   var config = window.BEFIT_CONFIG || {};
   var DICT = {
+  "Keep me signed in": "Να παραμείνω συνδεδεμένος",
   "Receive updates about your bookings, training sessions and membership.": "Λάβε ενημερώσεις για τις κρατήσεις, τις προπονήσεις και τη συνδρομή σου.",
   "Enable notifications": "Ενεργοποίηση ειδοποιήσεων",
   "Disable notifications": "Απενεργοποίηση ειδοποιήσεων",

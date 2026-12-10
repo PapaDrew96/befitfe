@@ -40,11 +40,14 @@
 
   window.BEFIT_CONFIG = Object.freeze({
     APP_NAME: 'BE-FIT Training Center',
-    BUILD_VERSION: '34',
+    BUILD_VERSION: '35',
     IS_NATIVE: isNative,
     PLATFORM: platform,
     API_BASE_URL: apiBaseUrl,
     TOKEN_KEY: 'befit_access_token',
+    PERSISTENT_LOGIN_KEY: 'befit_persistent_login',
+    REMEMBER_ME_KEY: 'befit_remember_me',
+    AUTH_SESSION_KEY: 'befit_auth_session_id',
     USER_KEY: 'befit_user',
     LANGUAGE_KEY: languageKey,
     LANGUAGE: language,
